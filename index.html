@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculadora de Juros — Depósitos e Produtos de Caixa</title>
+  <meta name="description" content="Calculadora simples de juros para depósitos a prazo e produtos de caixa: TANB, imposto, prazos diferentes, pagamentos diários/mensais e comparação líquida. Tudo corre no browser." />
+  <meta name="theme-color" content="#f6f8fb" />
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root{
+      --bg:#f6f8fb;--bg2:#eef3ff;--panel:#ffffff;--panel2:#f8fafc;--text:#172033;--muted:#687589;--border:#dfe6ef;
+      --blue:#3657d6;--blue2:#6c8cff;--green:#0d8b55;--red:#d13d5a;--amber:#a46a09;
+      --shadow:0 12px 30px rgba(24,39,75,.08),0 2px 8px rgba(24,39,75,.04);--radius:20px;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+    }
+    body.dark{--bg:#0f141c;--bg2:#172033;--panel:#151d29;--panel2:#1c2634;--text:#edf2f8;--muted:#98a5b7;--border:#2a3545;--blue:#7792ff;--blue2:#9cb0ff;--green:#4ac58b;--red:#ff6f8a;--amber:#e7ba67;--shadow:0 14px 34px rgba(0,0,0,.35)}
+    *{box-sizing:border-box} html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:radial-gradient(900px 460px at 86% -10%,var(--bg2),transparent 70%),linear-gradient(180deg,var(--bg),#fff 70%);min-height:100vh;line-height:1.45}
+    body.dark{background:radial-gradient(900px 460px at 86% -10%,#1e2b42,transparent 70%),var(--bg)}
+    a{color:var(--blue)} .wrap{max-width:1200px;margin:0 auto;padding:22px}
+    .top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}.brand{display:flex;gap:14px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#dff2ff,#e7e7ff);border:1px solid var(--border);display:grid;place-items:center;color:var(--blue);font-weight:900;box-shadow:var(--shadow)}
+    body.dark .logo{background:linear-gradient(135deg,#22334b,#28284a)}
+    h1{font-size:clamp(1.45rem,2.8vw,2.15rem);line-height:1.1;margin:0 0 6px}.subtitle{color:var(--muted);max-width:760px;margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    button,.btn{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:13px;padding:10px 13px;font-weight:750;cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.03)}
+    button:hover{border-color:var(--blue2)}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.ghost{background:transparent;box-shadow:none}button.small{padding:7px 10px;font-size:.86rem}
+    .grid{display:grid;gap:16px}@media(min-width:940px){.grid.side{grid-template-columns:360px 1fr}.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;min-width:0}.card.soft{background:linear-gradient(180deg,var(--panel),var(--panel2))}
+    .card h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}.eyebrow{font-size:.76rem;text-transform:uppercase;letter-spacing:.11em;color:var(--blue);font-weight:900;margin-bottom:8px}
+    label{display:block;font-weight:760;font-size:.88rem;margin-bottom:7px}.hint,.muted{color:var(--muted)}.hint{font-size:.82rem;margin-top:6px}
+    input,select{width:100%;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:13px;padding:11px 12px;font:inherit;outline:none} input:focus,select:focus{border-color:var(--blue2);box-shadow:0 0 0 4px rgba(54,87,214,.10)}
+    .formgrid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:620px){.formgrid.two{grid-template-columns:1fr 1fr}.formgrid.three{grid-template-columns:1fr 1fr 1fr}}
+    .offer{border:1px solid var(--border);border-radius:18px;padding:14px;background:var(--panel2);position:relative}.offerTitle{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:.78rem;font-weight:760;background:var(--panel)}
+    .badge.good{color:var(--green);border-color:color-mix(in srgb,var(--green) 32%,var(--border))}.badge.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 32%,var(--border))}
+    .steps{display:grid;gap:10px;margin-top:12px}.step{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:15px;background:var(--panel2)}.stepnum{width:24px;height:24px;border-radius:8px;background:rgba(54,87,214,.11);color:var(--blue);display:grid;place-items:center;font-weight:900;font-size:.8rem;flex:0 0 auto}
+    .heroResult{display:grid;gap:12px;margin-bottom:16px}@media(min-width:720px){.heroResult{grid-template-columns:repeat(3,1fr)}}.bigKpi{border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:16px;min-width:0}.bigKpi .label{color:var(--muted);font-size:.83rem;font-weight:750}.bigKpi .value{font-weight:900;font-size:clamp(1.25rem,2.4vw,1.86rem);margin-top:4px;letter-spacing:-.02em;word-break:break-word}.bigKpi .sub{font-size:.86rem;color:var(--muted);margin-top:5px}
+    .goodText{color:var(--green)}.badText{color:var(--red)}.blueText{color:var(--blue)}.amberText{color:var(--amber)}
+    .chartBox{position:relative;border:1px solid var(--border);background:var(--panel2);border-radius:18px;padding:10px;overflow:hidden}canvas{display:block;width:100%;height:330px;border-radius:14px;background:linear-gradient(180deg,rgba(54,87,214,.035),transparent)}
+    .legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 4px 0;color:var(--muted);font-size:.88rem}.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:10px;height:10px;border-radius:50%;background:var(--blue)}.dot.b{background:var(--green)}
+    .tooltip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:12px;padding:8px 10px;font-size:.83rem;color:var(--text);display:none;z-index:3;min-width:180px}
+    details{border:1px solid var(--border);border-radius:16px;background:var(--panel2);padding:12px}details+details{margin-top:10px}summary{font-weight:850;cursor:pointer}.explainGrid{display:grid;gap:12px}@media(min-width:820px){.explainGrid{grid-template-columns:repeat(3,1fr)}}.lesson{border:1px solid var(--border);border-radius:16px;padding:13px;background:var(--panel2)}.lesson h3{margin:0 0 6px;font-size:.98rem}.lesson p{margin:0;color:var(--muted);font-size:.9rem}
+    .tableWrap{overflow:auto;border:1px solid var(--border);border-radius:16px;background:var(--panel);max-height:440px}table{width:100%;border-collapse:separate;border-spacing:0;min-width:860px;font-size:.9rem}th,td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--panel2);color:var(--muted);font-weight:850;z-index:1}tr:last-child td{border-bottom:0}
+    .hidden{display:none!important}.rowActions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mt{margin-top:16px}.mini{font-size:.84rem;color:var(--muted)}.pillRow{display:flex;gap:6px;flex-wrap:wrap}.pillRow button{font-size:.78rem;padding:6px 8px}
+    footer{margin-top:24px;padding:18px 0;color:var(--muted);font-size:.85rem;text-align:center;border-top:1px solid var(--border)}@media(max-width:720px){.top{display:block}.toolbar{justify-content:flex-start;margin-top:14px}.wrap{padding:14px}.card{padding:14px}canvas{height:260px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">%</div>
+        <div>
+          <h1>Calculadora simples de juros</h1>
+          <p class="subtitle">Compara depósitos a prazo e produtos de caixa com prazos diferentes, pagamentos diários/mensais e valor líquido depois de imposto. Tudo corre localmente no browser.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="themeBtn" type="button" class="ghost">🌙 Modo escuro</button>
+        <button id="langBtn" type="button" class="ghost">EN</button>
+        <button id="resetBtn" type="button" class="ghost">Repor exemplo</button>
+        <button id="copyBtn" type="button" class="primary">Copiar resumo</button>
+      </div>
+    </header>
+
+    <section class="grid side">
+      <div class="card soft">
+        <div class="eyebrow">Começa aqui</div>
+        <h2>Dados comuns</h2>
+        <div class="formgrid two">
+          <div>
+            <label for="principal">Montante inicial</label>
+            <input id="principal" inputmode="decimal" value="10000" />
+            <div class="hint">Ex.: 10000 €.</div>
+          </div>
+          <div>
+            <label for="tax">Imposto sobre juros</label>
+            <input id="tax" type="number" step="0.01" value="28" />
+            <div class="hint">Portugal continental: normalmente 28%.</div>
+          </div>
+        </div>
+        <details class="mt">
+          <summary>Reforços, se existirem</summary>
+          <div class="formgrid two mt">
+            <div>
+              <label for="topup">Reforço periódico</label>
+              <input id="topup" inputmode="decimal" value="0" />
+              <div class="hint">Deixa 0 se não houver reforços.</div>
+            </div>
+            <div>
+              <label for="topupFreq">Frequência do reforço</label>
+              <select id="topupFreq">
+                <option value="daily">diário</option>
+                <option value="monthly" selected>mensal</option>
+                <option value="quarterly">trimestral</option>
+                <option value="annual">anual</option>
+              </select>
+            </div>
+          </div>
+        </details>
+        <div class="steps">
+          <div class="step"><div class="stepnum">1</div><div><b>Escolhe as datas de cada oferta.</b><div class="mini">A Oferta A e a Oferta B podem começar e terminar em dias diferentes.</div></div></div>
+          <div class="step"><div class="stepnum">2</div><div><b>Escolhe quando os juros são pagos.</b><div class="mini">Agora também há pagamento diário, útil para contas remuneradas ou produtos com crédito diário.</div></div></div>
+          <div class="step"><div class="stepnum">3</div><div><b>Compara por valor e por ano.</b><div class="mini">Se os prazos forem diferentes, a comparação anualizada evita conclusões enganadoras.</div></div></div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Ofertas</h2>
+          <div class="formgrid two">
+            <div class="offer" id="offerA">
+              <div class="offerTitle"><strong>Oferta A</strong><span class="badge">principal</span></div>
+              <label for="rateA">TANB anual bruta</label>
+              <input id="rateA" inputmode="decimal" value="3.50" />
+              <div class="formgrid two mt">
+                <div><label for="startA">Data de início</label><input id="startA" type="date" /></div>
+                <div><label for="endA">Data de fim</label><input id="endA" type="date" /></div>
+              </div>
+              <div class="pillRow mt" aria-label="Atalhos de prazo para a Oferta A">
+                <button type="button" class="small termPreset" data-offer="A" data-months="3">+3m</button>
+                <button type="button" class="small termPreset" data-offer="A" data-months="6">+6m</button>
+                <button type="button" class="small termPreset" data-offer="A" data-months="12">+12m</button>
+                <button type="button" class="small termPreset" data-offer="A" data-months="24">+24m</button>
+              </div>
+              <div class="formgrid two mt">
+                <div>
+                  <label for="creditA">Pagamento de juros</label>
+                  <select id="creditA">
+                    <option value="maturity">no vencimento</option>
+                    <option value="daily">diário</option>
+                    <option value="monthly">mensal</option>
+                    <option value="quarterly">trimestral</option>
+                    <option value="annual">anual</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="compoundA">Destino dos juros</label>
+                  <select id="compoundA"><option value="reinvest">reinvestir</option><option value="payout">receber fora</option></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="offer" id="offerB">
+              <div class="offerTitle"><strong>Oferta B</strong><span class="badge">comparação</span></div>
+              <label for="rateB">TANB anual bruta</label>
+              <input id="rateB" inputmode="decimal" value="3.00" />
+              <div class="formgrid two mt">
+                <div><label for="startB">Data de início</label><input id="startB" type="date" /></div>
+                <div><label for="endB">Data de fim</label><input id="endB" type="date" /></div>
+              </div>
+              <div class="pillRow mt" aria-label="Atalhos de prazo para a Oferta B">
+                <button type="button" class="small termPreset" data-offer="B" data-months="3">+3m</button>
+                <button type="button" class="small termPreset" data-offer="B" data-months="6">+6m</button>
+                <button type="button" class="small termPreset" data-offer="B" data-months="12">+12m</button>
+                <button type="button" class="small termPreset" data-offer="B" data-months="24">+24m</button>
+              </div>
+              <div class="rowActions mt"><button id="copyDatesBtn" type="button" class="small">Copiar datas da A</button></div>
+              <div class="formgrid two mt">
+                <div>
+                  <label for="creditB">Pagamento de juros</label>
+                  <select id="creditB">
+                    <option value="maturity">no vencimento</option>
+                    <option value="daily">diário</option>
+                    <option value="monthly">mensal</option>
+                    <option value="quarterly">trimestral</option>
+                    <option value="annual">anual</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="compoundB">Destino dos juros</label>
+                  <select id="compoundB"><option value="reinvest">reinvestir</option><option value="payout">receber fora</option></select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="hint mt">Nota: se uma oferta tem prazo mais longo, é normal terminar com mais dinheiro. Por isso também mostramos a rentabilidade líquida anualizada.</p>
+          <div class="rowActions mt">
+            <button id="calcBtn" type="button" class="primary">Calcular</button>
+            <button id="csvBtn" type="button">Exportar tabela CSV</button>
+            <button id="shareBtn" type="button">Copiar link da página</button>
+          </div>
+        </div>
+
+        <div class="card" id="resultsCard">
+          <h2>Resultado <span id="winnerBadge" class="badge good"></span></h2>
+          <div class="heroResult" id="heroResult"></div>
+          <div id="plainExplanation" class="lesson"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card mt">
+      <h2>Como o dinheiro evolui</h2>
+      <div class="chartBox">
+        <canvas id="chart" width="1100" height="420"></canvas>
+        <div id="chartTip" class="tooltip"></div>
+        <div class="legend"><span><i class="dot"></i><span id="legendA">Oferta A</span></span><span><i class="dot b"></i><span id="legendB">Oferta B</span></span></div>
+      </div>
+      <div class="rowActions mt chartControls"><button id="accruedBtn" type="button" class="small">Mostrar juros corridos no gráfico</button></div>
+      <p class="hint" id="chartHint">O gráfico mostra o valor total: saldo aplicado + juros recebidos fora, quando aplicável. Linhas mais longas significam prazos mais longos.</p>
+    </section>
+
+    <section class="explainGrid mt">
+      <div class="lesson"><h3>TANB não é o que recebes</h3><p>A TANB é a taxa anual bruta. Primeiro calculam-se os juros brutos; depois desconta-se o imposto sobre juros.</p></div>
+      <div class="lesson"><h3>Pagamento diário ≠ sempre melhor</h3><p>Se os juros forem pagos diariamente e reinvestidos, há capitalização diária. Se forem pagos fora, apenas recebes o dinheiro mais cedo.</p></div>
+      <div class="lesson"><h3>Prazos diferentes pedem cuidado</h3><p>Uma oferta de 24 meses pode dar mais euros finais só por durar mais. A taxa anualizada líquida ajuda a comparar.</p></div>
+    </section>
+
+    <section class="card mt">
+      <h2>Detalhe por datas</h2>
+      <div id="tableWrap" class="tableWrap"></div>
+    </section>
+
+    <footer>Uma ferramenta de <a href="https://diogo.site/apps/">diogo.site</a> · tudo corre localmente no teu browser · <a href="https://github.com/diogogithub/interest-calculator" rel="noopener">código-fonte</a>.</footer>
+  </div>
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const MS_DAY = 86400000;
+  const colorA = '#3657d6';
+  const colorB = '#0d8b55';
+  let last = null;
+  let currentLang = 'pt';
+  let showAccrued = false;
+  const translations = {
+    pt: {
+      htmlLang:'pt', langButton:'EN', dark:'🌙 Modo escuro', light:'☀️ Modo claro',
+      title:'Calculadora simples de juros',
+      subtitle:'Compara depósitos a prazo e produtos de caixa com prazos diferentes, pagamentos diários/mensais e valor líquido depois de imposto. Tudo corre localmente no browser.',
+      reset:'Repor exemplo', copy:'Copiar resumo', copied:'Resumo copiado', share:'Copiar link da página', shareCopied:'Link copiado',
+      start:'Começa aqui', common:'Dados comuns', principal:'Montante inicial', principalHint:'Ex.: 10000 €.', tax:'Imposto sobre juros', taxHint:'Portugal continental: normalmente 28%.',
+      topups:'Reforços, se existirem', topup:'Reforço periódico', topupHint:'Deixa 0 se não houver reforços.', topupFreq:'Frequência do reforço',
+      daily:'diário', monthly:'mensal', quarterly:'trimestral', annual:'anual', maturity:'no vencimento', reinvest:'reinvestir', payout:'receber fora',
+      step1Title:'Escolhe as datas de cada oferta.', step1:'A Oferta A e a Oferta B podem começar e terminar em dias diferentes.',
+      step2Title:'Escolhe quando os juros são pagos.', step2:'Também há pagamento diário, útil para contas remuneradas ou produtos com crédito diário.',
+      step3Title:'Compara por valor e por ano.', step3:'Se os prazos forem diferentes, a comparação anualizada evita conclusões enganadoras.',
+      offers:'Ofertas', offerA:'Oferta A', offerB:'Oferta B', main:'principal', comparison:'comparação', rate:'TANB anual bruta', startDate:'Data de início', endDate:'Data de fim',
+      interestPayment:'Pagamento de juros', interestDestination:'Destino dos juros', copyDates:'Copiar datas da A', note:'Nota: se uma oferta tem prazo mais longo, é normal terminar com mais dinheiro. Por isso também mostramos a rentabilidade líquida anualizada.',
+      calculate:'Calcular', csv:'Exportar tabela CSV', result:'Resultado', quick:'Leitura rápida',
+      finalMoney:'Mais dinheiro no fim', bestYear:'Melhor por ano', netDiff:'Diferença líquida', sameTerm:'Mesmo prazo de comparação', differentTerms:'Prazos diferentes: compara a taxa anualizada',
+      practicalTie:'Empate prático', winsBy:'ganha por', betterAnnual:'tem melhor taxa anualizada', term:'prazo', netAnnualized:'líquido anualizado',
+      chartTitle:'Como o dinheiro evolui', legendA:'Oferta A', legendB:'Oferta B', chartHintBase:'O gráfico mostra o valor total: saldo aplicado + juros recebidos fora, quando aplicável. Linhas mais longas significam prazos mais longos.',
+      chartHintAccrued:'Com juros corridos ligados, a linha inclui uma estimativa dos juros líquidos já acumulados mas ainda não pagos. Isto ajuda a ver a evolução real, especialmente quando os juros só são pagos no vencimento.',
+      showAccrued:'Mostrar juros corridos no gráfico', hideAccrued:'Ocultar juros corridos no gráfico', accruedOn:'inclui juros corridos líquidos', accruedOff:'apenas juros pagos/creditados',
+      tanbTitle:'TANB não é o que recebes', tanbText:'A TANB é a taxa anual bruta. Primeiro calculam-se os juros brutos; depois desconta-se o imposto sobre juros.',
+      dailyTitle:'Pagamento diário ≠ sempre melhor', dailyText:'Se os juros forem pagos diariamente e reinvestidos, há capitalização diária. Se forem pagos fora, apenas recebes o dinheiro mais cedo.',
+      termsTitle:'Prazos diferentes pedem cuidado', termsText:'Uma oferta de 24 meses pode dar mais euros finais só por durar mais. A taxa anualizada líquida ajuda a comparar.',
+      detail:'Detalhe por datas', footer:'Uma ferramenta de', local:'tudo corre localmente no teu browser', source:'código-fonte',
+      years:'anos', months:'meses', days:'dias', startLabel:'início', endLabel:'fim', date:'Data', valueA:'Valor A', valueB:'Valor B', profitA:'Lucro A', profitB:'Lucro B', grossA:'Juros brutos A', taxA:'Imposto A', grossB:'Juros brutos B', taxB:'Imposto B'
+    },
+    en: {
+      htmlLang:'en', langButton:'PT', dark:'🌙 Dark mode', light:'☀️ Light mode',
+      title:'Simple interest calculator',
+      subtitle:'Compare term deposits and cash products with different dates, daily/monthly interest payments, and net value after tax. Everything runs locally in your browser.',
+      reset:'Reset example', copy:'Copy summary', copied:'Summary copied', share:'Copy page link', shareCopied:'Link copied',
+      start:'Start here', common:'Common inputs', principal:'Initial amount', principalHint:'Example: €10,000.', tax:'Tax on interest', taxHint:'Portugal is usually 28%; edit if needed.',
+      topups:'Top-ups, if any', topup:'Periodic top-up', topupHint:'Leave 0 if there are no top-ups.', topupFreq:'Top-up frequency',
+      daily:'daily', monthly:'monthly', quarterly:'quarterly', annual:'annual', maturity:'at maturity', reinvest:'reinvest', payout:'pay out',
+      step1Title:'Choose each offer’s dates.', step1:'Offer A and Offer B can start and end on different days.',
+      step2Title:'Choose when interest is paid.', step2:'Daily payment is supported, useful for remunerated accounts or products with daily crediting.',
+      step3Title:'Compare by final value and by year.', step3:'If terms differ, the annualized comparison avoids misleading conclusions.',
+      offers:'Offers', offerA:'Offer A', offerB:'Offer B', main:'main', comparison:'comparison', rate:'Annual gross rate', startDate:'Start date', endDate:'End date',
+      interestPayment:'Interest payment', interestDestination:'Interest destination', copyDates:'Copy A dates', note:'Note: if one offer lasts longer, it may naturally end with more money. That is why the app also shows the annualized net return.',
+      calculate:'Calculate', csv:'Export CSV table', result:'Result', quick:'Quick read',
+      finalMoney:'Most money at the end', bestYear:'Best per year', netDiff:'Net difference', sameTerm:'Same comparison term', differentTerms:'Different terms: compare annualized return',
+      practicalTie:'Practical tie', winsBy:'wins by', betterAnnual:'has the better annualized rate', term:'term', netAnnualized:'net annualized',
+      chartTitle:'How the money evolves', legendA:'Offer A', legendB:'Offer B', chartHintBase:'The chart shows total value: invested balance + interest paid outside, when applicable. Longer lines mean longer terms.',
+      chartHintAccrued:'With accrued interest enabled, the line includes an estimate of net interest already earned but not yet paid. This makes the evolution easier to see, especially when interest is paid only at maturity.',
+      showAccrued:'Show accrued interest in chart', hideAccrued:'Hide accrued interest in chart', accruedOn:'includes net accrued interest', accruedOff:'paid/credited interest only',
+      tanbTitle:'Gross rate is not what you receive', tanbText:'The gross annual rate is before tax. Gross interest is calculated first; then tax on interest is deducted.',
+      dailyTitle:'Daily payment is not always better', dailyText:'If interest is paid daily and reinvested, there is daily compounding. If it is paid out, you simply receive the money earlier.',
+      termsTitle:'Different terms need care', termsText:'A 24-month offer may give more final euros simply because it lasts longer. The annualized net rate helps compare.',
+      detail:'Date detail', footer:'A tool by', local:'everything runs locally in your browser', source:'source code',
+      years:'years', months:'months', days:'days', startLabel:'start', endLabel:'end', date:'Date', valueA:'Value A', valueB:'Value B', profitA:'Profit A', profitB:'Profit B', grossA:'Gross interest A', taxA:'Tax A', grossB:'Gross interest B', taxB:'Tax B'
+    }
+  };
+  function t(key){ return (translations[currentLang] && translations[currentLang][key]) || translations.pt[key] || key; }
+  function parseNum(v){ if(v == null) return 0; const n = Number(String(v).trim().replace(/\s/g,'').replace(',', '.')); return Number.isFinite(n) ? n : 0; }
+  function fmtMoney(v){ return new Intl.NumberFormat(currentLang === 'en' ? 'en-IE' : 'pt-PT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(v || 0); }
+  function fmtPct(v){ return new Intl.NumberFormat(currentLang === 'en' ? 'en-IE' : 'pt-PT',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}).format(v || 0); }
+  function todayISO(){ return new Date().toISOString().slice(0,10); }
+  function isoToDay(iso){ const parts = String(iso||todayISO()).split('-').map(Number); const y=parts[0]||new Date().getUTCFullYear(), m=parts[1]||1, d=parts[2]||1; return Math.floor(Date.UTC(y,m-1,d) / MS_DAY); }
+  function dayToISO(day){ return new Date(day * MS_DAY).toISOString().slice(0,10); }
+  function addMonths(day, months){ const dt = new Date(day * MS_DAY); const d = dt.getUTCDate(); const target = new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth()+months, 1)); const max = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth()+1, 0)).getUTCDate(); target.setUTCDate(Math.min(d, max)); return Math.floor(target.getTime()/MS_DAY); }
+  function nextByFreq(day, freq){ if(freq === 'daily') return day + 1; if(freq === 'monthly') return addMonths(day, 1); if(freq === 'quarterly') return addMonths(day, 3); if(freq === 'annual') return addMonths(day, 12); return Infinity; }
+  function termDays(a,b){ return Math.max(1, b-a); }
+  function termLabel(days){ if(days >= 700) return `${Math.round(days/365)} ${t('years')}`; if(days >= 58) return `${Math.round(days/30.4375)} ${t('months')}`; return `${days} ${t('days')}`; }
+  function readOffer(letter){
+    const start = isoToDay($('start'+letter).value || todayISO());
+    const rawEnd = isoToDay($('end'+letter).value || dayToISO(addMonths(start,12)));
+    const end = rawEnd > start ? rawEnd : start + 1;
+    return {name:t('offer'+letter), rate:parseNum($('rate'+letter).value)/100, start, end, startDate:dayToISO(start), endDate:dayToISO(end), credit:$('credit'+letter).value, compound:$('compound'+letter).value === 'reinvest'};
+  }
+  function readState(){
+    return { principal:parseNum($('principal').value), tax:Math.max(0,Math.min(99.99,parseNum($('tax').value)))/100, topup:Math.max(0,parseNum($('topup').value)), topupFreq:$('topupFreq').value, A:readOffer('A'), B:readOffer('B') };
+  }
+  function simulate(global, offer){
+    const start = offer.start, end = offer.end, totalDays = termDays(start,end);
+    let balance = global.principal, contributed = global.principal, accruedGross = 0, totalGross = 0, totalTax = 0, paidOut = 0;
+    let nextCredit = offer.credit === 'maturity' ? end : nextByFreq(start, offer.credit);
+    let nextTopup = global.topup > 0 ? nextByFreq(start, global.topupFreq) : Infinity;
+    const rows = [], series = [];
+    let nextMonthPoint = addMonths(start,1), monthlyGross=0, monthlyTax=0, monthlyTopup=0;
+    function creditInterest(){
+      if(accruedGross <= 0) return;
+      const tax = accruedGross * global.tax, net = accruedGross - tax;
+      totalGross += accruedGross; totalTax += tax; monthlyGross += accruedGross; monthlyTax += tax;
+      if(offer.compound) balance += net; else paidOut += net;
+      accruedGross = 0;
+    }
+    function snapshot(day,label){
+      const value = balance + paidOut;
+      const accruedNet = accruedGross * (1 - global.tax);
+      const valueWithAccrued = value + accruedNet;
+      const row = {date:dayToISO(day), day, label, balance, paidOut, accruedGross, accruedNet, value, valueWithAccrued, contributed, monthlyTopup, monthlyGross, monthlyTax, profit:value-contributed, profitWithAccrued:valueWithAccrued-contributed};
+      series.push({day,label,value,valueWithAccrued,balance,paidOut,accruedNet}); rows.push(row);
+      monthlyGross=0; monthlyTax=0; monthlyTopup=0;
+    }
+    series.push({day:start,label:t('startLabel'),value:balance,valueWithAccrued:balance,balance,paidOut,accruedNet:0});
+    rows.push({date:dayToISO(start), day:start, label:t('startLabel'), balance, paidOut, accruedGross:0, accruedNet:0, value:balance, valueWithAccrued:balance, contributed, monthlyTopup:0, monthlyGross:0, monthlyTax:0, profit:0, profitWithAccrued:0});
+    for(let day=start+1; day<=end; day++){
+      accruedGross += balance * offer.rate / 365;
+      while(day >= nextTopup && nextTopup <= end){ balance += global.topup; contributed += global.topup; monthlyTopup += global.topup; nextTopup = nextByFreq(nextTopup, global.topupFreq); }
+      while(day >= nextCredit && nextCredit <= end){ creditInterest(); nextCredit = offer.credit === 'maturity' ? Infinity : nextByFreq(nextCredit, offer.credit); }
+      if(day === end) creditInterest();
+      if(day >= nextMonthPoint || day === end){ snapshot(day, day === end ? t('endLabel') : dayToISO(day).slice(0,7)); nextMonthPoint = addMonths(nextMonthPoint,1); }
+    }
+    const finalValue = balance + paidOut, netProfit = finalValue - contributed, years = totalDays / 365;
+    const simpleNetRate = offer.rate * (1-global.tax);
+    const yearlyEquivalent = contributed > 0 && years > 0 ? Math.pow(finalValue/contributed, 1/years) - 1 : 0;
+    return {offer,start,end,totalDays,years,balance,paidOut,finalValue,contributed,totalGross,totalTax,netProfit,simpleNetRate,yearlyEquivalent,rows,series};
+  }
+  function big(label,value,sub,cls=''){ return `<div class="bigKpi"><div class="label">${label}</div><div class="value ${cls}">${value}</div><div class="sub">${sub||''}</div></div>`; }
+  function renderResults(simA, simB, g){
+    const sameTerm = simA.start === simB.start && simA.end === simB.end;
+    const valueWinner = simA.finalValue >= simB.finalValue ? simA : simB;
+    const annualWinner = simA.yearlyEquivalent >= simB.yearlyEquivalent ? simA : simB;
+    const valueDiff = Math.abs(simA.finalValue - simB.finalValue);
+    const annualDiff = Math.abs(simA.yearlyEquivalent - simB.yearlyEquivalent);
+    $('winnerBadge').textContent = sameTerm ? (valueDiff > .01 ? `${valueWinner.offer.name} ${t('winsBy')} ${fmtMoney(valueDiff)}` : t('practicalTie')) : `${annualWinner.offer.name} ${t('betterAnnual')}`;
+    $('heroResult').innerHTML = [
+      big(t('finalMoney'), fmtMoney(valueWinner.finalValue), `${valueWinner.offer.name} · ${t('term')} ${termLabel(valueWinner.totalDays)}`, 'blueText'),
+      big(t('bestYear'), fmtPct(annualWinner.yearlyEquivalent), `${annualWinner.offer.name} · ${t('netAnnualized')}`, 'goodText'),
+      big(t('netDiff'), sameTerm ? fmtMoney(valueDiff) : `${fmtPct(annualDiff)} / ${t('years').replace(/s$/,'')}`, sameTerm ? t('sameTerm') : t('differentTerms'))
+    ].join('');
+    const prazo = sameTerm
+      ? (currentLang === 'en' ? `Both offers have the same term (${termLabel(simA.totalDays)}).` : `As duas ofertas têm o mesmo prazo (${termLabel(simA.totalDays)}).`)
+      : (currentLang === 'en' ? `The offers have different terms: A lasts ${termLabel(simA.totalDays)} and B lasts ${termLabel(simB.totalDays)}.` : `As ofertas têm prazos diferentes: A dura ${termLabel(simA.totalDays)} e B dura ${termLabel(simB.totalDays)}.`);
+    const daily = [simA,simB].filter(s=>s.offer.credit==='daily').map(s=>s.offer.name).join(currentLang === 'en' ? ' and ' : ' e ');
+    const dailyText = daily ? (currentLang === 'en' ? `${daily} uses daily payment; this only increases the result if interest is reinvested.` : `${daily} usa pagamento diário; isto só aumenta o resultado se os juros forem reinvestidos.`) : '';
+    const mainText = currentLang === 'en'
+      ? `${prazo} In final euros, <b>${valueWinner.offer.name}</b> ends with more money. In annualized net return, <b>${annualWinner.offer.name}</b> is better. ${dailyText} Tax used: ${fmtPct(g.tax)}.`
+      : `${prazo} Em euros finais, <b>${valueWinner.offer.name}</b> termina com mais dinheiro. Em comparação anualizada líquida, <b>${annualWinner.offer.name}</b> é melhor. ${dailyText} Imposto usado: ${fmtPct(g.tax)}.`;
+    $('plainExplanation').innerHTML = `<h3>${t('quick')}</h3><p>${mainText}</p>`;
+    renderTable(simA,simB); drawChart(simA,simB); updateChartHint();
+  }
+  function valueAt(sim, day){
+    if(day < sim.start) return null;
+    let best = sim.rows[0];
+    for(const r of sim.rows){ if(r.day <= day) best = r; else break; }
+    return best;
+  }
+  function cellMoney(v){ return v ? fmtMoney(v.value) : '—'; }
+  function cellProfit(v){ return v ? fmtMoney(v.profit) : '—'; }
+  function renderTable(simA, simB){
+    const days = Array.from(new Set([...simA.rows.map(r=>r.day),...simB.rows.map(r=>r.day),simA.start,simB.start,simA.end,simB.end])).sort((a,b)=>a-b);
+    const rows = days.map(day=>{ const a=valueAt(simA,day), b=valueAt(simB,day); return `<tr><td>${dayToISO(day)}</td><td>${cellMoney(a)}</td><td>${cellMoney(b)}</td><td>${cellProfit(a)}</td><td>${cellProfit(b)}</td><td>${a?fmtMoney(a.monthlyGross):'—'}</td><td>${a?fmtMoney(a.monthlyTax):'—'}</td><td>${b?fmtMoney(b.monthlyGross):'—'}</td><td>${b?fmtMoney(b.monthlyTax):'—'}</td></tr>`; }).join('');
+    $('tableWrap').innerHTML = `<table><thead><tr><th>${t('date')}</th><th>${t('valueA')}</th><th>${t('valueB')}</th><th>${t('profitA')}</th><th>${t('profitB')}</th><th>${t('grossA')}</th><th>${t('taxA')}</th><th>${t('grossB')}</th><th>${t('taxB')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  function drawChart(simA, simB){
+    const canvas = $('chart'), ctx = canvas.getContext('2d'), rect = canvas.getBoundingClientRect(), scale = window.devicePixelRatio || 1;
+    canvas.width = Math.max(700,Math.floor(rect.width*scale)); canvas.height = Math.floor(rect.height*scale); ctx.setTransform(scale,0,0,scale,0,0);
+    const w=rect.width,h=rect.height,pad={l:58,r:22,t:18,b:42}; ctx.clearRect(0,0,w,h);
+    const valueKey = showAccrued ? 'valueWithAccrued' : 'value';
+    const all=[...simA.series,...simB.series], minV=Math.min(...all.map(x=>x[valueKey])), maxV=Math.max(...all.map(x=>x[valueKey])), span=Math.max(1,maxV-minV);
+    const minDay=Math.min(simA.start,simB.start), maxDay=Math.max(simA.end,simB.end);
+    function x(day){ return pad.l+(day-minDay)/Math.max(1,maxDay-minDay)*(w-pad.l-pad.r); } function y(v){ return pad.t+(maxV-v)/span*(h-pad.t-pad.b); }
+    ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--border'); ctx.lineWidth=1; ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted'); ctx.font='12px system-ui';
+    for(let i=0;i<5;i++){ const yy=pad.t+i/4*(h-pad.t-pad.b); ctx.beginPath(); ctx.moveTo(pad.l,yy); ctx.lineTo(w-pad.r,yy); ctx.stroke(); const val=maxV-i/4*span; ctx.fillText(fmtMoney(val).replace('€',''),8,yy+4); }
+    function line(series,color){ ctx.beginPath(); series.forEach((p,i)=>{ const xx=x(p.day),yy=y(p[valueKey]); if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy); }); ctx.strokeStyle=color; ctx.lineWidth=3; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(); series.forEach((p,i)=>{ if(i===0 || i===series.length-1){ ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x(p.day),y(p[valueKey]),4,0,Math.PI*2); ctx.fill(); } }); }
+    line(simA.series,colorA); line(simB.series,colorB); ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--muted'); ctx.fillText(dayToISO(minDay),pad.l,h-14); ctx.textAlign='right'; ctx.fillText(dayToISO(maxDay),w-pad.r,h-14); ctx.textAlign='left';
+  }
+  function nearestPoint(simA,simB,clientX){
+    const rect=$('chart').getBoundingClientRect(), minDay=Math.min(simA.start,simB.start), maxDay=Math.max(simA.end,simB.end);
+    const t=Math.max(0,Math.min(1,(clientX-rect.left-58)/Math.max(1,rect.width-80))), day=minDay+Math.round(t*(maxDay-minDay));
+    function closest(series){ return series.reduce((a,b)=>Math.abs(b.day-day)<Math.abs(a.day-day)?b:a,series[0]); }
+    return {day,a:closest(simA.series),b:closest(simB.series)};
+  }
+  function exportCsv(){ if(!last) return; const days=Array.from(new Set([...last.A.rows.map(r=>r.day),...last.B.rows.map(r=>r.day)])).sort((a,b)=>a-b); const lines=['date,value_a,value_b,profit_a,profit_b']; days.forEach(day=>{ const a=valueAt(last.A,day), b=valueAt(last.B,day); lines.push([dayToISO(day),a?a.value:'',b?b.value:'',a?a.profit:'',b?b.profit:''].join(',')); }); const blob=new Blob([lines.join('\n')],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='interest-comparison.csv'; a.click(); URL.revokeObjectURL(url); }
+  function summary(){ if(!last) return ''; const annualWinner=last.A.yearlyEquivalent>=last.B.yearlyEquivalent?last.A:last.B; const valueWinner=last.A.finalValue>=last.B.finalValue?last.A:last.B; return currentLang === 'en' ? `Interest calculator: ${fmtMoney(last.global.principal)}. Offer A: ${last.A.offer.startDate} to ${last.A.offer.endDate}, final value ${fmtMoney(last.A.finalValue)}, annualized net return ${fmtPct(last.A.yearlyEquivalent)}. Offer B: ${last.B.offer.startDate} to ${last.B.offer.endDate}, final value ${fmtMoney(last.B.finalValue)}, annualized net return ${fmtPct(last.B.yearlyEquivalent)}. Most money at the end: ${valueWinner.offer.name}. Best per year: ${annualWinner.offer.name}.` : `Calculadora de juros: ${fmtMoney(last.global.principal)}. Oferta A: ${last.A.offer.startDate} a ${last.A.offer.endDate}, valor final ${fmtMoney(last.A.finalValue)}, rentabilidade líquida anualizada ${fmtPct(last.A.yearlyEquivalent)}. Oferta B: ${last.B.offer.startDate} a ${last.B.offer.endDate}, valor final ${fmtMoney(last.B.finalValue)}, rentabilidade líquida anualizada ${fmtPct(last.B.yearlyEquivalent)}. Mais dinheiro no fim: ${valueWinner.offer.name}. Melhor por ano: ${annualWinner.offer.name}.`; }
+  function saveInputs(){ const ids=['principal','tax','topup','topupFreq','rateA','startA','endA','creditA','compoundA','rateB','startB','endB','creditB','compoundB']; const obj={}; ids.forEach(id=>obj[id]=$(id).value); obj.dark=document.body.classList.contains('dark'); obj.lang=currentLang; obj.showAccrued=showAccrued; localStorage.setItem('interest-simple-v4',JSON.stringify(obj)); }
+  function loadInputs(){ const today=todayISO(), end=dayToISO(addMonths(isoToDay(today),12)); $('startA').value=today; $('startB').value=today; $('endA').value=end; $('endB').value=end; try{ const obj=JSON.parse(localStorage.getItem('interest-simple-v4')||localStorage.getItem('interest-simple-v3')||'{}'); for(const [k,v] of Object.entries(obj)){ if($(k)) $(k).value=v; } if(obj.dark) document.body.classList.add('dark'); if(obj.lang) currentLang=obj.lang; if(typeof obj.showAccrued==='boolean') showAccrued=obj.showAccrued; }catch{} applyLanguage(); updateThemeButton(); updateAccruedButton(); }
+  function calc(){ const g=readState(); if(g.A.endDate !== $('endA').value) $('endA').value=g.A.endDate; if(g.B.endDate !== $('endB').value) $('endB').value=g.B.endDate; const A=simulate(g,g.A), B=simulate(g,g.B); last={global:g,A,B}; saveInputs(); renderResults(A,B,g); }
+  function setText(id,key){ const el=$(id); if(el) el.textContent=t(key); }
+  function setLabel(id,key){ const el=document.querySelector(`label[for="${id}"]`); if(el) el.textContent=t(key); }
+  function setOptionTexts(id, keys){ const el=$(id); if(!el) return; Array.from(el.options).forEach((opt,i)=>{ if(keys[i]) opt.textContent=t(keys[i]); }); }
+  function updateChartHint(){ const el=$('chartHint'); if(el) el.textContent = showAccrued ? `${t('chartHintBase')} ${t('chartHintAccrued')}` : t('chartHintBase'); }
+  function updateAccruedButton(){ const el=$('accruedBtn'); if(el) el.textContent = showAccrued ? t('hideAccrued') : t('showAccrued'); updateChartHint(); }
+  function applyLanguage(){
+    document.documentElement.lang = t('htmlLang'); document.title = t('title');
+    document.querySelector('h1').textContent=t('title'); document.querySelector('.subtitle').textContent=t('subtitle');
+    setText('langBtn','langButton'); setText('resetBtn','reset'); setText('copyBtn','copy'); setText('shareBtn','share'); setText('calcBtn','calculate'); setText('csvBtn','csv'); setText('copyDatesBtn','copyDates');
+    const eyebrow=document.querySelector('.eyebrow'); if(eyebrow) eyebrow.textContent=t('start');
+    const h2s=document.querySelectorAll('h2'); if(h2s[0]) h2s[0].textContent=t('common'); if(h2s[1]) h2s[1].textContent=t('offers'); if(h2s[2]) h2s[2].innerHTML=`${t('result')} <span id="winnerBadge" class="badge good">${$('winnerBadge')?$('winnerBadge').textContent:''}</span>`; if(h2s[3]) h2s[3].textContent=t('chartTitle'); if(h2s[4]) h2s[4].textContent=t('detail');
+    setLabel('principal','principal'); setLabel('tax','tax'); setLabel('topup','topup'); setLabel('topupFreq','topupFreq'); setLabel('rateA','rate'); setLabel('rateB','rate'); setLabel('startA','startDate'); setLabel('endA','endDate'); setLabel('startB','startDate'); setLabel('endB','endDate'); setLabel('creditA','interestPayment'); setLabel('creditB','interestPayment'); setLabel('compoundA','interestDestination'); setLabel('compoundB','interestDestination');
+    const hints=document.querySelectorAll('.hint'); if(hints[0]) hints[0].textContent=t('principalHint'); if(hints[1]) hints[1].textContent=t('taxHint'); if(hints[2]) hints[2].textContent=t('topupHint');
+    const sum=document.querySelector('details summary'); if(sum) sum.textContent=t('topups');
+    setOptionTexts('topupFreq',['daily','monthly','quarterly','annual']); setOptionTexts('creditA',['maturity','daily','monthly','quarterly','annual']); setOptionTexts('creditB',['maturity','daily','monthly','quarterly','annual']); setOptionTexts('compoundA',['reinvest','payout']); setOptionTexts('compoundB',['reinvest','payout']);
+    const steps=document.querySelectorAll('.step'); if(steps[0]) steps[0].querySelector('div:last-child').innerHTML=`<b>${t('step1Title')}</b><div class="mini">${t('step1')}</div>`; if(steps[1]) steps[1].querySelector('div:last-child').innerHTML=`<b>${t('step2Title')}</b><div class="mini">${t('step2')}</div>`; if(steps[2]) steps[2].querySelector('div:last-child').innerHTML=`<b>${t('step3Title')}</b><div class="mini">${t('step3')}</div>`;
+    document.querySelector('#offerA .offerTitle strong').textContent=t('offerA'); document.querySelector('#offerB .offerTitle strong').textContent=t('offerB'); document.querySelector('#offerA .offerTitle .badge').textContent=t('main'); document.querySelector('#offerB .offerTitle .badge').textContent=t('comparison');
+    const note=document.querySelector('.card .rowActions.mt')?.previousElementSibling; if(note && note.classList.contains('hint')) note.textContent=t('note');
+    setText('legendA','legendA'); setText('legendB','legendB'); updateAccruedButton();
+    const lessons=document.querySelectorAll('.explainGrid .lesson'); if(lessons[0]) lessons[0].innerHTML=`<h3>${t('tanbTitle')}</h3><p>${t('tanbText')}</p>`; if(lessons[1]) lessons[1].innerHTML=`<h3>${t('dailyTitle')}</h3><p>${t('dailyText')}</p>`; if(lessons[2]) lessons[2].innerHTML=`<h3>${t('termsTitle')}</h3><p>${t('termsText')}</p>`;
+    const footer=document.querySelector('footer'); if(footer) footer.innerHTML=`${t('footer')} <a href="https://diogo.site/apps/">diogo.site</a> · ${t('local')} · <a href="https://github.com/diogogithub/interest-calculator" rel="noopener">${t('source')}</a>.`;
+    updateThemeButton();
+  }
+  function updateThemeButton(){ $('themeBtn').textContent=document.body.classList.contains('dark')?t('light'):t('dark'); }
+  function reset(){ localStorage.removeItem('interest-simple-v3'); localStorage.removeItem('interest-simple-v4'); const today=todayISO(); $('principal').value='10000'; $('tax').value='28'; $('topup').value='0'; $('topupFreq').value='monthly'; $('rateA').value='3.50'; $('creditA').value='maturity'; $('compoundA').value='reinvest'; $('rateB').value='3.00'; $('creditB').value='daily'; $('compoundB').value='reinvest'; $('startA').value=today; $('endA').value=dayToISO(addMonths(isoToDay(today),12)); $('startB').value=today; $('endB').value=dayToISO(addMonths(isoToDay(today),6)); calc(); }
+  function init(){
+    loadInputs(); calc();
+    document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',calc)); $('calcBtn').addEventListener('click',calc); $('csvBtn').addEventListener('click',exportCsv);
+    $('copyBtn').addEventListener('click',async()=>{ await navigator.clipboard.writeText(summary()); $('copyBtn').textContent=t('copied'); setTimeout(()=>$('copyBtn').textContent=t('copy'),1400); });
+    $('shareBtn').addEventListener('click',async()=>{ await navigator.clipboard.writeText(location.href); $('shareBtn').textContent=t('shareCopied'); setTimeout(()=>$('shareBtn').textContent=t('share'),1400); });
+    $('resetBtn').addEventListener('click',reset); $('themeBtn').addEventListener('click',()=>{ document.body.classList.toggle('dark'); updateThemeButton(); saveInputs(); calc(); }); $('langBtn').addEventListener('click',()=>{ currentLang=currentLang==='pt'?'en':'pt'; applyLanguage(); saveInputs(); calc(); }); $('accruedBtn').addEventListener('click',()=>{ showAccrued=!showAccrued; updateAccruedButton(); saveInputs(); if(last) drawChart(last.A,last.B); });
+    $('copyDatesBtn').addEventListener('click',()=>{ $('startB').value=$('startA').value; $('endB').value=$('endA').value; calc(); });
+    document.querySelectorAll('.termPreset').forEach(btn=>btn.addEventListener('click',()=>{ const letter=btn.dataset.offer, months=Number(btn.dataset.months); const start=isoToDay($('start'+letter).value||todayISO()); $('end'+letter).value=dayToISO(addMonths(start,months)); calc(); }));
+    const tip=$('chartTip'); $('chart').addEventListener('mousemove',e=>{ if(!last) return; const p=nearestPoint(last.A,last.B,e.clientX), rect=$('chart').getBoundingClientRect(); const key=showAccrued?'valueWithAccrued':'value'; tip.innerHTML=`<b>${dayToISO(p.day)}</b><br>${t('offerA')}: ${fmtMoney(p.a[key])}<br><span class="muted">${p.a.label} · ${showAccrued?t('accruedOn'):t('accruedOff')}</span><br>${t('offerB')}: ${fmtMoney(p.b[key])}<br><span class="muted">${p.b.label} · ${showAccrued?t('accruedOn'):t('accruedOff')}</span>`; tip.style.display='block'; tip.style.left=(e.clientX-rect.left+14)+'px'; tip.style.top=(e.clientY-rect.top+14)+'px'; });
+    $('chart').addEventListener('mouseleave',()=>{ tip.style.display='none'; }); window.addEventListener('resize',()=>{ if(last) drawChart(last.A,last.B); });
+  }
+  init();
+})();
+</script>
+</body>
+</html>

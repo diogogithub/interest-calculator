@@ -1,0 +1,18 @@
+{
+  "title": "Simple Interest Calculator",
+  "kind": "Calculator · PT / EN",
+  "icon": "%",
+  "description": "Compare deposits and cash products with different terms, payment frequencies, periodic top-ups, tax and annualised net returns.",
+  "privacy": "All inputs and calculations remain in your browser; the tool has no backend or external runtime dependencies.",
+  "status": "Maintained",
+  "license": "MIT",
+  "source": "https://github.com/diogogithub/interest-calculator",
+  "tags": [
+    "Deposits",
+    "Interest",
+    "Tax",
+    "PT / EN",
+    "CSV export"
+  ],
+  "order": 10
+}
